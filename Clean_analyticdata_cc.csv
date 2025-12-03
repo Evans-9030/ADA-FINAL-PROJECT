@@ -1,0 +1,105 @@
+"SEQN","GENDER","EDULEVEL","RACE_ETHNICITY","INJDRUGUSE","HEPCSTATUS","edu3cat","race4cat","HEPC_bin"
+93743,"Male",1,3,"Yes","Positive","Less than High School","Non-Hispanic White",1
+93776,"Female",3,4,"No","Negative","High School Diploma","Non-Hispanic Black",0
+93806,"Male",5,5,"No","Positive","More than High School","Other Race / Multiracial",1
+93868,"Male",2,4,"No","Positive","Less than High School","Non-Hispanic Black",1
+93871,"Female",2,1,"No","Positive","Less than High School","Hispanic",1
+94031,"Male",2,4,"Yes","Positive","Less than High School","Non-Hispanic Black",1
+94124,"Male",2,2,"No","Negative","Less than High School","Hispanic",0
+94405,"Female",2,3,"Yes","Positive","Less than High School","Non-Hispanic White",1
+94522,"Male",3,4,"Yes","Positive","High School Diploma","Non-Hispanic Black",1
+94650,"Female",3,4,"No","Negative","High School Diploma","Non-Hispanic Black",0
+94670,"Male",2,4,"Yes","Negative","Less than High School","Non-Hispanic Black",0
+94695,"Female",3,3,"No","Negative","High School Diploma","Non-Hispanic White",0
+94713,"Female",2,4,"No","Negative","Less than High School","Non-Hispanic Black",0
+94765,"Male",4,3,"No","Positive","More than High School","Non-Hispanic White",1
+94848,"Female",4,2,"No","Negative","More than High School","Hispanic",0
+94972,"Female",3,3,"Yes","Positive","High School Diploma","Non-Hispanic White",1
+95030,"Male",4,5,"No","Negative","More than High School","Other Race / Multiracial",0
+95091,"Male",3,4,"Yes","Positive","High School Diploma","Non-Hispanic Black",1
+95417,"Male",3,1,"Yes","Negative","High School Diploma","Hispanic",0
+95468,"Male",4,3,"No","Negative","More than High School","Non-Hispanic White",0
+95568,"Female",5,5,"No","Negative","More than High School","Other Race / Multiracial",0
+95575,"Male",3,4,"No","Negative","High School Diploma","Non-Hispanic Black",0
+95590,"Male",3,2,"No","Negative","High School Diploma","Hispanic",0
+95641,"Female",3,5,"No","Negative","High School Diploma","Other Race / Multiracial",0
+95664,"Male",4,3,"Yes","Positive","More than High School","Non-Hispanic White",1
+95908,"Male",3,2,"No","Negative","High School Diploma","Hispanic",0
+96004,"Male",3,3,"Yes","Positive","High School Diploma","Non-Hispanic White",1
+96091,"Female",3,2,"No","Positive","High School Diploma","Hispanic",1
+96097,"Male",2,3,"Yes","Positive","Less than High School","Non-Hispanic White",1
+96120,"Male",4,4,"No","Positive","More than High School","Non-Hispanic Black",1
+96179,"Male",3,3,"No","Negative","High School Diploma","Non-Hispanic White",0
+96299,"Male",2,3,"Yes","Positive","Less than High School","Non-Hispanic White",1
+96517,"Female",3,3,"Yes","Negative","High School Diploma","Non-Hispanic White",0
+96638,"Male",5,3,"Yes","Positive","More than High School","Non-Hispanic White",1
+96658,"Male",4,4,"No","Positive","More than High School","Non-Hispanic Black",1
+96804,"Male",4,4,"No","Negative","More than High School","Non-Hispanic Black",0
+96830,"Male",3,3,"Yes","Positive","High School Diploma","Non-Hispanic White",1
+96926,"Male",5,3,"No","Negative","More than High School","Non-Hispanic White",0
+96933,"Male",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+96978,"Male",4,4,"No","Negative","More than High School","Non-Hispanic Black",0
+97011,"Female",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+97013,"Male",2,1,"No","Negative","Less than High School","Hispanic",0
+97017,"Female",2,3,"No","Negative","Less than High School","Non-Hispanic White",0
+97024,"Female",2,3,"No","Positive","Less than High School","Non-Hispanic White",1
+97124,"Female",3,3,"No","Negative","High School Diploma","Non-Hispanic White",0
+97161,"Male",3,5,"No","Positive","High School Diploma","Other Race / Multiracial",1
+97201,"Male",3,4,"Yes","Positive","High School Diploma","Non-Hispanic Black",1
+97211,"Female",2,1,"No","Negative","Less than High School","Hispanic",0
+97256,"Male",4,3,"Yes","Positive","More than High School","Non-Hispanic White",1
+97322,"Female",4,4,"No","Positive","More than High School","Non-Hispanic Black",1
+97441,"Male",3,4,"No","Negative","High School Diploma","Non-Hispanic Black",0
+97468,"Male",4,3,"No","Positive","More than High School","Non-Hispanic White",1
+97571,"Male",2,3,"No","Positive","Less than High School","Non-Hispanic White",1
+97609,"Male",4,5,"Yes","Negative","More than High School","Other Race / Multiracial",0
+97638,"Male",3,4,"Yes","Negative","High School Diploma","Non-Hispanic Black",0
+97659,"Male",3,2,"Yes","Negative","High School Diploma","Hispanic",0
+97756,"Female",2,1,"No","Negative","Less than High School","Hispanic",0
+97850,"Female",3,2,"No","Negative","High School Diploma","Hispanic",0
+97955,"Male",3,3,"Yes","Positive","High School Diploma","Non-Hispanic White",1
+98107,"Male",1,1,"No","Negative","Less than High School","Hispanic",0
+98168,"Female",5,1,"No","Negative","More than High School","Hispanic",0
+98207,"Male",4,5,"No","Negative","More than High School","Other Race / Multiracial",0
+98598,"Male",2,4,"Yes","Positive","Less than High School","Non-Hispanic Black",1
+98685,"Female",4,5,"No","Negative","More than High School","Other Race / Multiracial",0
+98747,"Male",3,4,"No","Negative","High School Diploma","Non-Hispanic Black",0
+98834,"Female",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+98892,"Male",3,3,"Yes","Positive","High School Diploma","Non-Hispanic White",1
+99159,"Female",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+99364,"Male",1,5,"Yes","Positive","Less than High School","Other Race / Multiracial",1
+99452,"Female",3,3,"Yes","Negative","High School Diploma","Non-Hispanic White",0
+99488,"Male",3,1,"No","Negative","High School Diploma","Hispanic",0
+99619,"Male",1,1,"Yes","Negative","Less than High School","Hispanic",0
+99689,"Male",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+99702,"Male",3,4,"No","Positive","High School Diploma","Non-Hispanic Black",1
+99920,"Female",4,3,"Yes","Positive","More than High School","Non-Hispanic White",1
+100214,"Male",3,4,"No","Positive","High School Diploma","Non-Hispanic Black",1
+100358,"Female",2,1,"No","Positive","Less than High School","Hispanic",1
+100442,"Female",4,3,"No","Negative","More than High School","Non-Hispanic White",0
+100554,"Male",4,4,"No","Negative","More than High School","Non-Hispanic Black",0
+100855,"Female",3,3,"Yes","Negative","High School Diploma","Non-Hispanic White",0
+100890,"Female",2,4,"No","Positive","Less than High School","Non-Hispanic Black",1
+100950,"Female",4,4,"No","Positive","More than High School","Non-Hispanic Black",1
+101108,"Female",4,5,"No","Negative","More than High School","Other Race / Multiracial",0
+101149,"Male",3,3,"No","Negative","High School Diploma","Non-Hispanic White",0
+101191,"Female",3,3,"Yes","Negative","High School Diploma","Non-Hispanic White",0
+101216,"Female",3,4,"No","Positive","High School Diploma","Non-Hispanic Black",1
+101379,"Male",3,4,"Yes","Positive","High School Diploma","Non-Hispanic Black",1
+101616,"Male",4,5,"Yes","Negative","More than High School","Other Race / Multiracial",0
+101859,"Female",4,5,"No","Negative","More than High School","Other Race / Multiracial",0
+101947,"Male",4,4,"No","Negative","More than High School","Non-Hispanic Black",0
+101995,"Male",4,3,"Yes","Negative","More than High School","Non-Hispanic White",0
+102027,"Male",3,3,"No","Negative","High School Diploma","Non-Hispanic White",0
+102045,"Male",4,3,"Yes","Positive","More than High School","Non-Hispanic White",1
+102132,"Female",2,1,"No","Negative","Less than High School","Hispanic",0
+102170,"Male",4,4,"Yes","Negative","More than High School","Non-Hispanic Black",0
+102240,"Male",3,3,"No","Positive","High School Diploma","Non-Hispanic White",1
+102387,"Male",3,3,"No","Positive","High School Diploma","Non-Hispanic White",1
+102495,"Male",4,3,"No","Negative","More than High School","Non-Hispanic White",0
+102512,"Female",4,3,"No","Positive","More than High School","Non-Hispanic White",1
+102528,"Male",3,3,"Yes","Negative","High School Diploma","Non-Hispanic White",0
+102551,"Female",4,4,"No","Negative","More than High School","Non-Hispanic Black",0
+102758,"Female",3,5,"No","Negative","High School Diploma","Other Race / Multiracial",0
+102791,"Male",3,4,"Yes","Negative","High School Diploma","Non-Hispanic Black",0
+102845,"Male",4,4,"No","Negative","More than High School","Non-Hispanic Black",0

@@ -1,0 +1,631 @@
+---
+title: "ADA HepC Project"
+author: "Evans"
+date: "2025-11-12"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+
+####################################################################################
+# "analysis_code.R"
+
+
+
+```{r}
+#loading packages
+pacman::p_load(pacman, dplyr, GGally, ggplot2, ggthemes, 
+  ggvis, httr, lubridate, plotly, rio, rmarkdown, shiny, 
+  stringr, tidyr,car, odds.n.ends, readr) 
+
+```
+```{r global_options, include=FALSE}
+knitr::opts_chunk$set(results="hide", include=TRUE,
+                      echo=FALSE, warning=FALSE, message=FALSE)
+```
+```{r}
+install.packages("haven")
+library("haven")
+```
+
+```{r}
+
+#loading data sets into R
+DRUGUSE <- read_xpt("/Users/apple/Desktop/WASH U FALL 2 2025/ADVANCE DATA ANALYSIS/ADA HEPC PROJECT/DUQ_J.xpt")
+DEMO <-read_xpt("/Users/apple/Desktop/WASH U FALL 2 2025/ADVANCE DATA ANALYSIS/ADA HEPC PROJECT/DEMO_J.xpt")
+LAB<-read_xpt("/Users/apple/Desktop/WASH U FALL 2 2025/ADVANCE DATA ANALYSIS/ADA HEPC PROJECT/HEPC_J.xpt")
+
+```
+
+
+#CHECKING THE NAMES OF VARIABLES IN EACH DATASET
+
+```{r}
+names(DRUGUSE)
+```
+
+
+```{r}
+names(DEMO)
+```
+```{r}
+names(LAB)
+```
+
+#SELECTING INTERESTED VARIABLES FROM DATASET
+```{r}
+demo_new <- DEMO %>%
+  select(SEQN, RIAGENDR, DMDEDUC2, RIDRETH1)
+
+druguse_new <- DRUGUSE %>%
+  select(SEQN, DUQ370) 
+  
+lab_new <- LAB %>%
+  select(SEQN, LBXHCR)  
+
+```
+
+#MERGING  SELECTED VARIABLE TO FORM ONE DATASET
+```{r}
+analyticdata <- demo_new %>%
+  left_join(druguse_new, by = "SEQN") %>%
+  left_join(lab_new,    by = "SEQN")
+
+```
+
+#CHECKING THE RESULTS OF MY DATA
+```{r}
+dim(analyticdata)
+names(analyticdata)
+head(analyticdata)
+
+```
+
+
+#RENAMING VARIABLES IN MY DATASET
+```{r}
+library(dplyr)
+analyticdata<-analyticdata %>%
+  rename(INJDRUGUSE=DUQ370,
+         GENDER=RIAGENDR, 
+         RACE_ETHNICITY=RIDRETH1, 
+         EDULEVEL=DMDEDUC2, 
+         HEPCSTATUS=LBXHCR)
+```
+
+#CLEANING DATASET 
+```{r}
+#Checking which Variables have missing values 
+colSums(is.na(analyticdata))
+
+```
+```{r}
+#removing missing data from my data set and assigning a new name "Clean_analyticdata'
+Clean_analyticdata <- analyticdata %>%
+  filter(!is.na(EDULEVEL),
+         !is.na(INJDRUGUSE),
+         !is.na(HEPCSTATUS))
+
+```
+
+```{r}
+#checking the variables in my clean_analyticdata
+names(Clean_analyticdata)
+```
+
+#RECODING  VARIABLES  "CLean_analyticdata"
+```{r}
+#categorizing and re-coding Gender variable 
+Clean_analyticdata <- Clean_analyticdata %>%
+  mutate(
+    GENDER = case_when(
+      GENDER == 1 ~ "Male",
+      GENDER == 2 ~ "Female",
+      TRUE ~ NA_character_),
+    GENDER = factor(GENDER, levels = c("Male", "Female")))
+```
+
+```{r}
+#categorizing and re-coding  EDULEVEL variable
+#(Less than 9th grade and 9th-11th grade combined=less than high school ,some college and college graduate was combined=More than high school)
+Clean_analyticdata <- Clean_analyticdata %>%
+  mutate(edu3cat = case_when(
+      EDULEVEL %in% c(1, 2) ~ "Less than High School",
+      EDULEVEL == 3 ~ "High School Diploma",
+      EDULEVEL %in% c(4, 5) ~ "More than High School",
+      TRUE ~ NA_character_))
+
+Clean_analyticdata$edu3cat <- factor(Clean_analyticdata$edu3cat,
+  levels = c("Less than High School", "High School Diploma", "More than High School"))
+```
+
+```{r}
+#categorizing and re-coding RACE_ETHNICITY variable 
+
+Clean_analyticdata <- Clean_analyticdata %>%
+  mutate(race4cat = case_when(
+    RACE_ETHNICITY %in% c(1, 2) ~ "Hispanic",
+      RACE_ETHNICITY == 3 ~ "Non-Hispanic White",
+      RACE_ETHNICITY == 4 ~ "Non-Hispanic Black",
+      RACE_ETHNICITY == 5 ~ "Other Race / Multiracial",
+      TRUE ~ NA_character_))
+Clean_analyticdata$race4cat <- factor(
+  Clean_analyticdata$race4cat,
+  levels = c(
+    "Non-Hispanic White",
+    "Non-Hispanic Black",
+    "Hispanic",
+    "Other Race / Multiracial"))
+
+```
+
+```{r}
+#categorizing and re-coding INJDRUGUSE variable 
+Clean_analyticdata<- Clean_analyticdata %>%
+  mutate(INJDRUGUSE = case_when(
+      INJDRUGUSE == 1 ~ "Yes",
+      INJDRUGUSE == 2 ~ "No",
+      TRUE ~ NA_character_))
+
+Clean_analyticdata$INJDRUGUSE <- factor(
+  Clean_analyticdata$INJDRUGUSE,
+  levels = c("No", "Yes"))
+
+```
+
+```{r}
+#Categorizing and re-coding HEPCSTATUS
+Clean_analyticdata <- Clean_analyticdata %>%
+  mutate(
+    HEPCSTATUS = case_when(
+      HEPCSTATUS == 1 ~ "Positive",
+      HEPCSTATUS == 2 ~ "Negative",
+      TRUE ~ NA_character_
+    ),
+    HEPCSTATUS = factor(HEPCSTATUS, levels = c("Negative", "Positive")))
+
+```
+
+#CHECKING FOR TOTAL MISSING VALUES IN CLEANED DATA
+```{r}
+colSums(is.na(Clean_analyticdata))
+```
+
+#CHECKING MY FINAL SAMPLE SIZE 
+```{r}
+sum(!is.na(Clean_analyticdata$HEPCSTATUS))
+
+```
+
+```{r}
+# visualize HEPCSTATUS use by INJDRUGUSE using a box plot
+ggplot(data = Clean_analyticdata) +
+      geom_boxplot(aes(x = HEPCSTATUS, y = INJDRUGUSE, fill=HEPCSTATUS)) +
+      theme_bw() + 
+      xlab("HEPCSTATUS") + 
+      ylab("INJDRUGUSE")
+```
+
+#RUNNING A COMPLETE CASE ANALYSIS FOR  VARIABLES IN "Clean_analyticdata" and naming it "Clean_analyticdata_cc" 
+```{r}
+Clean_analyticdata_cc <- Clean_analyticdata %>%
+  drop_na(HEPCSTATUS, INJDRUGUSE, edu3cat, race4cat, GENDER)
+
+```
+
+#COMPARING ROWS BEFORE AND AFTER COMPLETE CASE ANALYSIS
+```{r}
+nrow(Clean_analyticdata)
+nrow(Clean_analyticdata_cc)
+
+```
+
+
+#DESCRIPTIVES TABLE (table1)
+```{r}
+#Running my Descriptive table labeled as table 1
+library(dplyr)
+library(gtsummary)
+
+descriptive_data <- Clean_analyticdata_cc %>%
+  select(GENDER, INJDRUGUSE, HEPCSTATUS, edu3cat, race4cat)
+
+dim(descriptive_data)   # should show something like 100   5
+head(descriptive_data)
+
+
+
+table1 <- tbl_summary(
+  data = descriptive_data,
+  type = all_categorical() ~ "categorical"
+)
+
+table1
+
+
+```
+
+
+#CHECKING FOR ASSUMPTIONS 
+```{r}
+#MULTI=COLLINEARITY ->Not checked because no two predictors are closely related 
+#LINEARITY-> Not checked because no  there are no continuous variables
+
+```
+
+
+# DAG 
+```{r}
+(https://dagitty.net/dags.html?id=3k2Ni7xs)
+```
+
+#RUNNING MY MODELS(PRIMARY RESEARCH OBJECTIVE FOR THE ASSOCIATION BETWEEN INJECTIONAL DRUG USE AND HEPC INFECTION) 
+```{r}
+#Unadjusted Logistic Regression Model
+Unadjusted <- glm(
+  HEPCSTATUS ~ INJDRUGUSE,
+  family = binomial(link = "logit"),
+  data = Clean_analyticdata_cc)
+
+```
+
+```{r}
+#Getting OR for my Unadjusted model
+library(broom)
+
+tidy(Unadjusted, exponentiate = TRUE, conf.int = TRUE)
+
+```
+
+
+#Interpretation of  Unadjusted ODDS Ratio
+
+The odds ratio for INJDRUGUSEYes = 2.1 means:
+Individuals who inject drugs have 2.1 times the odds of being hepatitis C positive compared to those who do not inject drugs.
+CI (OR=2.1; 95% CI:0.94-4.75;P=0.071)
+
+#Comments
+In the unadjusted logistic regression model, individuals who reported injection drug use had higher odds of testing positive for hepatitis C compared with those who did not inject drugs (OR = 2.10; 95% CI: 0.94–4.75; p = 0.071). Although this association did not reach statistical significance at the 0.05 level, the point estimate suggests a potentially meaningful increase in risk among individuals reporting injection drug use.
+
+
+
+```{r}
+#Adjusted Logistic Regressionn Model 
+Adjusted <- glm(HEPCSTATUS ~ INJDRUGUSE + edu3cat + race4cat + GENDER,
+           family = binomial,
+           data = Clean_analyticdata_cc)
+
+```
+
+```{r}
+#Getting OR for my Adjusted model
+library(broom)
+
+tidy(Adjusted, exponentiate = TRUE, conf.int = TRUE)
+
+```
+
+#interpretation of Adjusted OR
+
+The odds ratio for INJDRUGUSEYes = 1.3 means:
+After adjusting for education level , Race/Ethnicity ,Gender Individuals who inject drugs had 1.3 times the odds of being hepatitis C positive compared to those who do not inject drugs.
+However there is no statistically significant association (OR=1.3; 95% CI:0.52-3.41;P=0.53)
+
+#comments on other co-variates
+Education level showed a significant association with hepatitis C status. Compared with individuals with less than a high school education, those with a high school diploma had significantly lower odds of hepatitis C positivity (aOR = 0.24; 95% CI: 0.06–0.83; p = 0.033). Similarly, individuals with more than a high school education also had significantly lower odds of hepatitis C infection (aOR = 0.17; 95% CI: 0.04–0.62; p = 0.011).
+
+Race/ethnicity was not significantly associated with hepatitis C infection in the adjusted model. Non-Hispanic Black (aOR = 0.88; 95% CI: 0.31–2.48; p = 0.81), Hispanic (aOR = 0.11; 95% CI: 0.02–0.50; p = 0.009), and Other/Multi-racial individuals (aOR = 0.39; 95% CI: 0.07–1.68; p = 0.23) did not show higher odds of infection compared with Non-Hispanic White participants. Notably, the Hispanic category appears protective but requires cautious interpretation due to wide confidence intervals and small cell sizes.
+
+Gender was also not significantly associated with hepatitis C status; females had lower but non-significant odds of infection compared to males (aOR = 0.55; 95% CI: 0.21–1.40; p = 0.22).
+
+
+#TESTING FOR MODEL FIT 
+
+```{r}
+# creating another numeric variable for HEPCSTATUS 
+Clean_analyticdata_cc$HEPC_bin <- ifelse(
+  Clean_analyticdata_cc$HEPCSTATUS == "Positive", 1, 0)
+
+```
+
+#checking my table 
+```{r}
+table(Clean_analyticdata_cc$HEPCSTATUS, Clean_analyticdata_cc$HEPC_bin)
+
+```
+
+```{r}
+#Hosmer–Lemeshow Goodness-of-Fit Test
+
+library(ResourceSelection)
+
+hoslem.test(Clean_analyticdata_cc$HEPC_bin, fitted(Adjusted),
+            g = 5)
+
+```
+
+#interpretation of Hosmer-Lemeshow 
+The Hosmer–Lemeshow goodness-of-fit test suggests that the model fit the data adequately (X² = 2.33, df = 3, p = 0.51), indicating no statistically significant difference between the observed and model-predicted values.
+The p-value of 0.51 is greater than 0.05, indicating no evidence of poor model fit.
+
+```{r}
+#Testing for ROC/ AUC 
+install.packages("pROC")
+library(pROC)
+
+roc_obj <- roc(Clean_analyticdata_cc$HEPC_bin, fitted(Adjusted))
+plot(roc_obj)
+auc(roc_obj)
+
+```
+
+
+#INTERPRETATION OF ROC/AUC 
+The ROC curve demonstrates that the adjusted logistic regression model has reasonable discriminative ability. The curve lies above the reference diagonal line, indicating that the model can distinguish between individuals with and without hepatitis C infection better than chance.
+
+#SECONDARY RESEARCH OBJECTIVES 
+# OBJECTIVE 1 EFFECT MEASURE MODIFICATION
+```{r}
+#running and effect measure modification for INJDRUSE AND GENDER 
+#model with interaction
+Gender_Adjusted_interaction <- glm(
+  HEPCSTATUS ~ INJDRUGUSE * GENDER + edu3cat + race4cat,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+
+summary(Gender_Adjusted_interaction)
+
+
+```
+
+```{r}
+#mode2  without interaction
+Gender_Adjusted_no_interaction <- glm(
+  HEPCSTATUS ~ INJDRUGUSE + GENDER + edu3cat + race4cat,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+
+summary(Gender_Adjusted_no_interaction)
+```
+
+```{r}
+#likelihood Ration test to test for Effect modification
+anova(Gender_Adjusted_no_interaction,Gender_Adjusted_interaction, test = "LRT")
+
+```
+
+
+#interpretation of  EMM 
+The likelihood ratio test comparing the adjusted model with and without the INJDRUGUSE × GENDER interaction term showed that adding the interaction did not significantly improve model fit (χ² = 1.61, df = 1, p = 0.2039). This indicates that gender does not significantly modify the relationship between injection drug use and Hepatitis C infection after adjusting for education and race. Therefore, we do not find evidence of effect modification by gender in this sample.
+
+#What this means for public health practice 
+Even though the interaction was not significant, the finding still has meaning:
+1.Public health programs can reasonably treat IDU as a universal risk factor, not one that varies dramatically by gender this population  population.
+2.Prevention and screening strategies can be applied similarly to males and females
+3.Supports the idea that IDU itself is the major driver of HCV risk.Program efforts should focus on reducing injection risks for everyone, regardless of gender
+
+4.Resources should prioritize harm-reduction strategies broadly
+
+
+
+```{r}
+#running an Effect measure modification of  INJDRUGUSE AND EDUCATIONAL STATUS 
+#model  with interaction
+Edu_Adjusted_interaction <- glm(
+  HEPCSTATUS ~ INJDRUGUSE * edu3cat + race4cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+summary(Edu_Adjusted_interaction)
+
+```
+```{r}
+#model 2 without interaction
+Edu_Adjusted_no_interation <- glm(
+  HEPCSTATUS ~ INJDRUGUSE + edu3cat + race4cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+summary(Edu_Adjusted_no_interation )
+
+```
+```{r}
+#likelihood Ration test to test for Effect modification
+anova(Edu_Adjusted_no_interation,Edu_Adjusted_interaction, test = "LRT")
+```
+#What This Means for Public Health Practice
+
+Even though the interaction was not significant, the finding still has meaning:
+
+1.The risk associated with injection drug use appears consistent across education levels.
+
+2.Programs targeting injection drug use–related HCV can use uniform prevention messaging.
+
+3.Interventions do not need to be tailored by education level for this specific risk relationship.
+
+4.However, education may still influence other factors (access to care, health literacy, testing uptake), even if it does not modify the IDU → HCV risk pathway.
+
+```{r}
+# Model 1: RACE as effect modifier of INJDRUGUSE
+Race_Adjusted_interation <- glm(
+  HEPCSTATUS ~ INJDRUGUSE * race4cat + edu3cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+
+summary(Race_Adjusted_interation)
+
+```
+```{r}
+# Model 2: No interaction
+Race_Adjusted_no_interaction <- glm(
+  HEPCSTATUS ~ INJDRUGUSE + race4cat + edu3cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+
+summary(Race_Adjusted_no_interaction)
+
+```
+
+```{r}
+#likelihood Ration test to test for Effect modification
+anova(Race_Adjusted_no_interaction,Race_Adjusted_interation, test = "LRT")
+```
+
+#interpretation of EMM 
+The likelihood ratio test comparing the adjusted model with and without the INJDRUGUSE × race4cat interaction term indicated no evidence of effect modification by race (χ² = 2.31, df = 3, p = 0.5112). Adding the interaction did not significantly improve model fit. These findings suggest that the association between injection drug use and Hepatitis C status does not differ across racial categories in this sample.
+
+#What this means for public Health practice 
+
+1.IDU is a strong risk factor across all racial groups.Prevention, harm reduction, and HCV screening programs can apply consistent messaging across race groups
+2.Race was is not an effect modifier howeverstructural and systemic racial inequities remain relevant to HCV prevention and treatment.
+
+```{r}
+# Combining Race and  Education levels as effect Modifiers
+# Model 1: race and education as effect modifiers
+RACE.EDU_interactions <- glm(
+  HEPCSTATUS ~ INJDRUGUSE * race4cat + INJDRUGUSE * edu3cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc)
+
+summary(RACE.EDU_interactions)
+
+```
+
+```{r}
+# Model 2: No interaction
+RACE.EDU_no_interaction <- glm(
+  HEPCSTATUS ~ INJDRUGUSE + race4cat + edu3cat + GENDER,
+  family = binomial,
+  data = Clean_analyticdata_cc
+)
+
+summary(RACE.EDU_no_interaction)
+
+```
+
+```{r}
+anova(RACE.EDU_no_interaction ,RACE.EDU_interactions, test = "LRT")
+
+```
+
+#interpretation
+The likelihood ratio test comparing the adjusted model with no interaction terms to the model including both INJDRUGUSE × race4cat and INJDRUGUSE × edu3cat interactions showed no evidence of effect modification (χ² = 3.42, df = 5, p = 0.6351). Adding these interaction terms did not significantly improve model fit. These findings suggest that neither race nor education modify the association between injection drug use and Hepatitis C infection in this sample.
+
+
+
+#OBJECTIVE 2 ->PREVALENCE OF  HEPC INFECTION AMONG INJECTIOMAL DRU USERS AND NON INJECTIONAL DRUG USERS
+#Comparing the prevalence of HCV infection between individuals who reports of Injestional drug use and Non injecional drug Users.
+```{r}
+# Prevalence Table Using
+# Create a 2x2 table
+tab <- table(Clean_analyticdata_cc$INJDRUGUSE, Clean_analyticdata_cc$HEPCSTATUS)
+
+# Display counts
+tab
+
+```
+```{r}
+#Convert counts to prevalence (row percentages)
+prop.table(tab, 1) * 100
+
+```
+
+```{r}
+library(janitor)
+
+Clean_analyticdata_cc %>%
+  tabyl(INJDRUGUSE, HEPCSTATUS) %>%
+  adorn_percentages("row") %>%
+  adorn_pct_formatting(digits = 1) %>%
+  adorn_ns()
+
+```
+```{r}
+# Prevalence among IDU YES
+prev_yes <- mean(Clean_analyticdata_cc$HEPCSTATUS[Clean_analyticdata_cc$INJDRUGUSE == "Yes"] == "Positive") * 100
+
+# Prevalence among IDU NO
+prev_no  <- mean(Clean_analyticdata_cc$HEPCSTATUS[Clean_analyticdata_cc$INJDRUGUSE == "No"] == "Positive") * 100
+
+prev_yes
+prev_no
+
+```
+
+
+```{r}
+chisq.test(tab)
+
+```
+#interpretaion of chi-square
+A chi-square test conducted to compare the prevalence of Hepatitis C infection between individuals reporting illicit drug use and those who did not. The association was not statistically significant (χ² = 2.60, df = 1, p = 0.1069),indicating that the difference in HCV prevalence between the two groups is not large enough to reach statistical significance.
+Although not statistically significant, the trend aligns with existing literature suggesting elevated HCV risk among people who inject drugs. Additional studies with larger sample sizes may provide greater power to detect meaningful differences.
+
+#creating a barchart for prevalence of HEPC INFECTION
+```{r}
+#Create the prevalence table (counts + percentages)
+library(janitor)
+library(dplyr)
+
+prev_table <- Clean_analyticdata_cc %>%
+  tabyl(INJDRUGUSE, HEPCSTATUS) %>%
+  adorn_percentages("row")
+
+
+#converting table into long data frame
+prev_long <- prev_table %>%
+  select(INJDRUGUSE, Positive) %>%   # change "Positive" if your label is different
+  mutate(Prevalence = Positive * 100) %>%
+  select(INJDRUGUSE, Prevalence)
+
+prev_long
+
+library(ggplot2)
+#Drawing the Bar Chart using ggplot2
+ggplot(prev_long, aes(x = INJDRUGUSE, y = Prevalence, fill = INJDRUGUSE)) +
+  geom_col(width = 0.6) +
+  labs(
+    title = "Prevalence of Hepatitis C Infection by Injection Drug Use",
+    x = "Injection Drug Use Status",
+    y = "Prevalence (%)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+
+
+```
+
+
+
+
+# Saving my Clean data to Desktop
+```{r}
+write.csv(Clean_analyticdata_cc,
+          file = paste0(path.expand("~/Desktop"),
+                        "/WASH U FALL 2 2025/ADVANCE DATA ANALYSIS/ADA HEPC PROJECT/Clean_analyticdata_cc.csv"),
+          row.names = FALSE)
+
+```
+
